@@ -10,6 +10,8 @@ window remains responsive to mouse input.
 ## Running it
 
 The existing Desktop shortcut named **Visual Pet.lnk** starts the companion.
+After updating an existing installation, run `make_shortcut.py` once to
+regenerate the Knight icon and refresh the shortcut.
 
 From a terminal:
 
