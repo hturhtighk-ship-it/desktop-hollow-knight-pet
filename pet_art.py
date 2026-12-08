@@ -17,9 +17,10 @@ SOUL_CORE = QColor("#E8FCFF")
 LAVENDER = QColor("#C5A9FF")
 
 
-def frame_index(t):
-    """Return a stable frame number for a 24 FPS animation clock."""
-    return int(math.floor(max(0.0, t) * FRAME_RATE)) % FRAME_RATE
+def frame_index(t, loop=True):
+    """Return a 24 FPS frame; one-shot animations hold their final frame."""
+    index = int(math.floor(max(0.0, t) * FRAME_RATE))
+    return index % FRAME_RATE if loop else min(FRAME_RATE - 1, index)
 
 
 def _pen(width=2.8, color=OUTLINE):
@@ -172,7 +173,12 @@ def _draw_nail(p, frame, state):
 
 def _draw_effects(p, state, frame):
     phase = frame / FRAME_RATE * math.tau
-    if state == "sleep":
+    if state == "wake":
+        p.setPen(_pen(1.4, QColor("#D8C2FF")))
+        p.setBrush(QBrush(QColor("#C5A9FF")))
+        p.drawEllipse(QRectF(25, 39, 3, 3))
+        p.drawEllipse(QRectF(92, 44, 2.5, 2.5))
+    elif state == "sleep":
         p.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
         p.setPen(QColor("#C5A9FF"))
         p.drawText(QRectF(83, 5 - math.sin(phase) * 2, 28, 22),
@@ -207,7 +213,8 @@ def _draw_effects(p, state, frame):
 def draw_knight(p, rect, t, state, blink, look_x, look_y, mood, asleep=False, facing=1):
     """Render the full mask-and-cloak character inside a 120x120 design box."""
     scale = min(rect.width() / 120.0, rect.height() / 120.0)
-    frame = frame_index(t)
+    one_shot = state in ("jump", "fall", "wake")
+    frame = frame_index(t, loop=not one_shot)
     phase = frame / FRAME_RATE * math.tau
     p.save()
     p.translate(rect.center().x() - 60 * scale, rect.bottom() - 120 * scale)
@@ -221,6 +228,8 @@ def draw_knight(p, rect, t, state, blink, look_x, look_y, mood, asleep=False, fa
         jump = -math.sin((frame / 23.0) * math.pi) * 16.0
     elif state == "fall":
         jump = math.sin((frame / 23.0) * math.pi) * 8.0
+    elif state == "wake":
+        jump = (1.0 - frame / 23.0) * 4.0
     bob = math.sin(phase) * (2.1 if state in ("walk", "run") else 1.1)
     if state == "run":
         bob *= 1.6
