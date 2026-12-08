@@ -1,6 +1,6 @@
-"""Crop the pet out of a full-screen capture for a clean delivery image.
+"""Crop the Knight out of a full-screen capture for a clean delivery image.
 
-Finds the largest connected region of the pet's cream body colour, so the
+Finds the largest connected region of the pet's pale mask colour, so the
 crop follows the cat even when it has walked to a different spot.
 """
 
@@ -16,9 +16,9 @@ SRC = PROJ / "desktop_capture.png"
 OUT = PROJ / "pet_on_desktop.png"
 
 
-def is_cream(c):
+def is_mask(c):
     r, g, b = c.red(), c.green(), c.blue()
-    return 246 <= r <= 255 and 234 <= g <= 245 and 208 <= b <= 224
+    return 224 <= r <= 255 and 218 <= g <= 250 and 225 <= b <= 255
 
 
 def main():
@@ -30,20 +30,20 @@ def main():
 
     w, h = img.width(), img.height()
     step = 2
-    cream = set()
+    mask_pixels = set()
     for y in range(0, h, step):
         for x in range(0, w, step):
-            if is_cream(img.pixelColor(x, y)):
-                cream.add((x, y))
+            if is_mask(img.pixelColor(x, y)):
+                mask_pixels.add((x, y))
 
-    if not cream:
+    if not mask_pixels:
         print("pet not found")
         return 1
 
     # largest connected cluster (4-neighbour, on the sampled grid)
     seen = set()
     best = []
-    for start in cream:
+    for start in mask_pixels:
         if start in seen:
             continue
         cluster = []
@@ -53,7 +53,7 @@ def main():
             px, py = queue.popleft()
             cluster.append((px, py))
             for nx, ny in ((px + step, py), (px - step, py), (px, py + step), (px, py - step)):
-                if (nx, ny) in cream and (nx, ny) not in seen:
+                if (nx, ny) in mask_pixels and (nx, ny) not in seen:
                     seen.add((nx, ny))
                     queue.append((nx, ny))
         if len(cluster) > len(best):
