@@ -41,6 +41,11 @@ def desktop_dir() -> Path:
 
 
 def main():
+    # Regenerate the shortcut icon from the current Knight vector artwork.
+    icon_script = PROJ / "make_icon.py"
+    if icon_script.exists():
+        subprocess.run([sys.executable, str(icon_script)], cwd=PROJ, check=True)
+
     target = PYTHONW if PYTHONW.exists() else Path(sys.executable)
     stage = Path(tempfile.gettempdir()) / "VisualPet_shortcut.lnk"
     if stage.exists():
