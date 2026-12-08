@@ -23,10 +23,10 @@ def main():
     app = QGuiApplication(sys.argv)
     img = QImage(SIZE, SIZE, QImage.Format.Format_ARGB32)
 
-    # soft warm backdrop
+    # soft midnight-lavender backdrop
     grad = QRadialGradient(SIZE / 2, SIZE / 2, SIZE * 0.75)
-    grad.setColorAt(0.0, QColor("#FFF6EA"))
-    grad.setColorAt(1.0, QColor("#E9DCC9"))
+    grad.setColorAt(0.0, QColor("#24203D"))
+    grad.setColorAt(1.0, QColor("#0D0B1B"))
     painter = QPainter(img)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
     painter.fillRect(0, 0, SIZE, SIZE, grad)
@@ -35,8 +35,8 @@ def main():
         ("idle", "neutral", False, 0.0),
         ("idle", "happy", False, 0.0),
         ("walk", "neutral", False, 0.9),
-        ("eat", "happy", False, 0.35),
-        ("play", "happy", False, 0.15),
+        ("geo", "neutral", False, 0.35),
+        ("jump", "happy", False, 0.15),
         ("sleep", "neutral", True, 0.0),
     ]
     cols, rows = 3, 2
@@ -44,7 +44,7 @@ def main():
         col, row = i % cols, i // cols
         ox = col * CELL + (CELL - 240) // 2
         oy = row * (SIZE // rows) + 20
-        pet_art.draw_cat(
+        pet_art.draw_knight(
             painter,
             QRectF(ox, oy, 240, 240),
             phase * 3.0,
@@ -54,6 +54,7 @@ def main():
             0.0,
             mood,
             asleep=asleep,
+            facing=1,
         )
 
     painter.end()
