@@ -17,10 +17,10 @@ STATES = [
     ("idle", "neutral", False, 0.0),
     ("idle", "happy", False, 0.0),
     ("walk", "neutral", False, 1.0),
-    ("eat", "happy", False, 0.4),
-    ("play", "happy", False, 0.2),
+    ("geo", "neutral", False, 0.4),
+    ("jump", "happy", False, 0.2),
     ("sleep", "neutral", True, 0.0),
-    ("idle", "sad", True, 0.0),
+    ("curious", "sad", True, 0.0),
 ]
 
 
@@ -41,7 +41,7 @@ def main():
         ox, oy = col * cell_w, row * cell_h
         painter.save()
         painter.translate(ox, oy)
-        pet_art.draw_cat(
+        pet_art.draw_knight(
             painter,
             QRectF(5, 5, 190, 190),
             phase * 3.0,
@@ -51,6 +51,7 @@ def main():
             0.0,
             mood,
             asleep=asleep,
+            facing=1,
         )
         painter.restore()
         painter.setPen(QColor(90, 100, 110))
