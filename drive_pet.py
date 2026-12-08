@@ -1,7 +1,7 @@
 """Interact with the running pet using real mouse input on the real screen.
 
 Reads the pet's saved position, converts it to screen coordinates, then
-double-clicks the cat and captures the result.
+double-clicks the Knight and captures the result.
 """
 
 import ctypes
@@ -63,7 +63,7 @@ def main():
         print("no saved position yet")
         return 1
     x, y = pos
-    print(f"cat head at screen ({x},{y})")
+    print(f"Knight mask at screen ({x},{y})")
 
     # double-click = pet the pet (hearts + happiness)
     click(x, y, "left", times=2)
