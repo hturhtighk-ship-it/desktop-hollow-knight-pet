@@ -1,67 +1,64 @@
-# Visual Pet
+# Hollow Knight Desktop Pet
 
-A desktop companion that lives on top of your Windows desktop.
+A tiny masked bug-knight companion that wanders on top of your Windows desktop.
 
-`Mimi` is a small cream cat drawn entirely as vectors — no image files — so she
-stays crisp at any screen scale. She wanders along the bottom of your screen,
-gets hungry, sleepy and bored on her own, and reacts when you interact with her.
+The Knight is drawn with crisp QPainter vector artwork: a pale mask, curved
+horns, a layered indigo cloak and a small nail. Its animation clock advances
+through **24 distinct frames per second**, while the transparent desktop
+window remains responsive to mouse input.
 
 ## Running it
 
-**Desktop shortcut** — `Visual Pet.lnk` on your Desktop starts her.
+The existing Desktop shortcut named **Visual Pet.lnk** starts the companion.
 
 From a terminal:
 
-    .venv\Scripts\python.exe main.py
+    .venv/Scripts/python.exe main.py
 
-She is also registered to start automatically when you log in
-(`HKCU\...\Run\VisualPet`), which you can toggle from her right-click menu.
+The existing Windows startup registration is preserved for upgrades
+(HKCU / Run / VisualPet); it can be toggled from the Knight's right-click menu.
 
 ## Interacting
 
 | Action | Result |
 | --- | --- |
-| Left-drag | Move her anywhere on screen |
-| Double-click | Pet her — hearts float up, happiness rises |
-| Right-click | Menu: Feed, Play, Pet, Sleep/Wake, Stats, Rename, Start with Windows, Reset, Quit |
+| Left-drag | Move the Knight anywhere on screen |
+| Double-click | Greet the Knight; lavender sparks appear |
+| Right-click | Gather Soul, explore, greet, rest at a bench, show stats, rename, toggle startup, reset, or quit |
 
-Her right-click menu is the full control panel.
+The Knight can wander, occasionally run, look curious, react with sparkles,
+gather a glowing Soul orb, and rest until its energy recovers.
 
 ## Stats
 
-| Stat | Drains | Restored by |
+| Stat | Changes over time | Restored by |
 | --- | --- | --- |
-| 🍎 Fullness | always | Feed |
-| 💛 Happiness | always | Pet / Play |
-| ⚡ Energy | while awake | Sleep |
+| Soul reserve | Slowly drains | Gather Soul |
+| Bond | Slowly drains | Explore / Greet |
+| Energy | Drains while awake | Rest at bench |
 
-When she gets hungry she asks for food; when she runs low on energy she curls
-up and naps until she is rested.
+Legacy save-file field names are retained so existing installations keep
+their saved position and progress. The old default name Mimi is migrated to
+The Knight automatically.
 
 ## Where things live
 
-- `%USERPROFILE%\.visualpet\pet_state.json` — saved stats and position
-- `%USERPROFILE%\.visualpet\pet.log` — startup and error log
-- `.venv\` — Python environment with PySide6 and Pillow
-
-The save file lives in the user profile rather than `%APPDATA%` because the
-Microsoft Store build of Python virtualises `%APPDATA%` into a per-package
-sandbox that Windows cleanup can wipe.
+- %USERPROFILE%/.visualpet/pet_state.json — saved stats and position
+- %USERPROFILE%/.visualpet/pet.log — startup and error log
+- .venv/ — Python environment with PySide6 and Pillow
 
 ## Source layout
 
-- `main.py` — window, behaviour loop, interactions
-- `pet_art.py` — the cat, drawn with QPainter, plus the click region
-- `pet_state.py` — persistence, autostart registration, logging
+- main.py — transparent window, behaviour loop and interactions
+- pet_art.py — masked bug-knight vector artwork, 24 FPS frame clock and click region
+- pet_state.py — persistence, autostart registration and logging
 
 ## Development helpers
 
-    .venv\Scripts\python.exe test_draw.py          # exercise every draw path
-    .venv\Scripts\python.exe render_preview.py     # sprite sheet -> preview.png
-    .venv\Scripts\python.exe render_showcase.py    # all states -> pet_showcase.png
-    .venv\Scripts\python.exe make_icon.py          # -> pet.ico
-    .venv\Scripts\python.exe make_shortcut.py      # (re)create the Desktop shortcut
-    .venv\Scripts\python.exe launch_pet.py         # start detached from the shell
+    .venv/Scripts/python.exe test_draw.py          # exercise every animation state
+    .venv/Scripts/python.exe render_preview.py     # render an animation contact sheet
+    .venv/Scripts/python.exe render_showcase.py    # render the Knight in several states
+    .venv/Scripts/python.exe make_icon.py          # regenerate pet.ico
+    .venv/Scripts/python.exe make_shortcut.py      # recreate the Desktop shortcut
+    .venv/Scripts/python.exe launch_pet.py         # start detached from the shell
 
-`fetch_wheels.ps1` downloads the PySide6 wheels directly from a mirror; the
-default PyPI CDN was throttled to a few KB/s on this machine.
