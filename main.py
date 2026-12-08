@@ -267,8 +267,9 @@ class PetWindow(QWidget):
         self.say(random.choice(SLEEPY_LINES))
 
     def wake_up(self):
-        self.set_state("idle", 1.0)
-        self.say("I'm awake! ☀️")
+        self.set_state("wake", 1.15)
+        self.say("A new journey begins. ✧")
+        self.spawn("spark", 3)
 
     def show_stats(self):
         self.say(
@@ -367,15 +368,25 @@ class PetWindow(QWidget):
         if happiness < 30.0:
             self.play()
             return
-        if random.random() < 0.45:
+        choice = random.random()
+        if choice < 0.38:
             self.walk_dir = random.choice((-1, 1))
             if random.random() < 0.22:
                 self.set_state("run", random.uniform(1.0, 2.0))
             else:
                 self.set_state("walk", random.uniform(2.0, 5.0))
+        elif choice < 0.50:
+            self.set_state("sit", random.uniform(2.0, 4.0))
+        elif choice < 0.62:
+            self.set_state("jump", random.uniform(0.8, 1.3))
+        elif choice < 0.72:
+            self.set_state("magic", random.uniform(1.8, 2.8))
+            self.spawn("soul", 4)
+        elif choice < 0.84:
+            self.set_state("curious", random.uniform(1.5, 2.8))
         else:
             self.set_state("idle", random.uniform(2.5, 5.0))
-            if random.random() < 0.35:
+            if random.random() < 0.45:
                 self.say(random.choice(IDLE_LINES))
 
     def _update_state(self, dt):
