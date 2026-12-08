@@ -48,7 +48,7 @@ def main():
         img.fill(Qt.GlobalColor.transparent)
         p = QPainter(img)
         try:
-            pet_art.draw_cat(p, QRectF(20, 20, 200, 200), 0.5, "idle", False, 0, 0, "neutral")
+            pet_art.draw_knight(p, QRectF(20, 20, 200, 200), 0.5, "idle", False, 0, 0, "neutral")
         except Exception as exc:
             failures.append(f"draw_knight backdrop {kind}: {exc}")
         finally:
