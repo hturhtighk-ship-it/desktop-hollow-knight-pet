@@ -107,6 +107,7 @@ class PetWindow(QWidget):
         self.data = load_state()
         self.state = "idle"
         self.state_timer = 0.0
+        self.state_started_at = 0.0
         self.next_action = 4.0
         self.blink_timer = random.uniform(1.5, 4.0)
         self.blinking = False
@@ -153,6 +154,7 @@ class PetWindow(QWidget):
     def set_state(self, state, duration):
         self.state = state
         self.state_timer = duration
+        self.state_started_at = self.t
 
     def say(self, text, life=3.2):
         self.bubble = Bubble(text, life)
@@ -179,8 +181,7 @@ class PetWindow(QWidget):
             self.dragging = True
             self.drag_offset = event.globalPosition().toPoint() - self.pos()
             self.setCursor(Qt.CursorShape.ClosedHandCursor)
-            self.state_timer = 0.0
-            self.state = "idle"
+            self.set_state("idle", 0.0)
 
     def mouseMoveEvent(self, event):
         self.mouse_look = self._look_at(event.globalPosition().toPoint())
@@ -267,7 +268,7 @@ class PetWindow(QWidget):
         self.say(random.choice(SLEEPY_LINES))
 
     def wake_up(self):
-        self.set_state("wake", 1.15)
+        self.set_state("wake", 1.0)
         self.say("A new journey begins. ✧")
         self.spawn("spark", 3)
 
@@ -378,7 +379,7 @@ class PetWindow(QWidget):
         elif choice < 0.50:
             self.set_state("sit", random.uniform(2.0, 4.0))
         elif choice < 0.62:
-            self.set_state("jump", random.uniform(0.8, 1.3))
+            self.set_state("jump", 1.0)
         elif choice < 0.72:
             self.set_state("magic", random.uniform(1.8, 2.8))
             self.spawn("soul", 4)
@@ -393,7 +394,7 @@ class PetWindow(QWidget):
         if self.state_timer > 0:
             self.state_timer -= dt
             if self.state_timer <= 0 and self.state != "sleep":
-                self.state = "idle"
+                self.set_state("idle", 0.0)
         if self.state in ("walk", "run") and not self.dragging:
             geo = self.screen_geom()
             speed = 96.0 if self.state == "run" else 46.0
@@ -493,7 +494,7 @@ class PetWindow(QWidget):
             pet_art.draw_knight(
                 painter,
                 pet_rect,
-                self.t,
+                max(0.0, self.t - self.state_started_at),
                 self.state,
                 self.blinking,
                 self.mouse_look[0],
