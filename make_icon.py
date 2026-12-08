@@ -1,4 +1,4 @@
-"""Render the app icon (pet.ico) from the vector art."""
+"""Render the Knight companion icon (pet.ico) from the vector mask."""
 
 import sys
 from pathlib import Path
