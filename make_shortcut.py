@@ -1,4 +1,4 @@
-"""Create a Desktop shortcut for Visual Pet.
+"""Create a Desktop shortcut for the masked bug-knight companion.
 
 WScript.Shell converts paths through the system ANSI codepage, which mangles
 this Desktop folder's Arabic name into "??? ?????" and fails to save. So the
@@ -52,7 +52,7 @@ def main():
         f"$l.TargetPath = '{target}'; "
         f"$l.Arguments = '\"{MAIN}\"'; "
         f"$l.WorkingDirectory = '{PROJ}'; "
-        "$l.Description = 'Visual Pet - a desktop companion on your screen'; "
+        "$l.Description = 'The Knight - a masked bug-knight desktop companion'; "
         + (f"$l.IconLocation = '{ICON}'; " if ICON.exists() else "")
         + "$l.Save()"
     )
