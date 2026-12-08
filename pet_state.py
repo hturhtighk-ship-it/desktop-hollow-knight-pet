@@ -15,7 +15,7 @@ STATE_FILE = APP_DIR / "pet_state.json"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 DEFAULT_STATE = {
-    "name": "Mimi",
+    "name": "The Knight",
     "fullness": 78.0,
     "happiness": 74.0,
     "energy": 88.0,
@@ -41,6 +41,9 @@ def load_state():
                         data[key] = raw[key]
     except Exception:
         pass
+    # Upgrade the previous default cat name without discarding saved stats.
+    if data.get("name") in (None, "", "Mimi"):
+        data["name"] = "The Knight"
     if not data.get("born"):
         import time
         data["born"] = time.time()
