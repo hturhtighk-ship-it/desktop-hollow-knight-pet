@@ -75,7 +75,7 @@ class Bubble:
 
 
 class Particle:
-    """Floating emoji-ish bits: hearts, sparkles, crumbs."""
+    """Floating effects: pale soul orbs and lavender sparks."""
 
     def __init__(self, kind, x, y, vx, vy, life, size):
         self.kind = kind
