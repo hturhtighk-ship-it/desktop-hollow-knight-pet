@@ -1,5 +1,5 @@
 @echo off
-rem Launch Visual Pet (silent, no console window).
+rem Launch the Knight desktop companion (silent, no console window).
 setlocal
 set "APPDIR=%~dp0"
 if exist "%APPDIR%.venv\Scripts\pythonw.exe" (
