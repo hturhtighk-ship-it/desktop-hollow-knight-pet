@@ -1,8 +1,7 @@
-"""Visual Pet — a desktop companion that lives on your screen.
+"""The Knight — a masked bug-knight desktop companion.
 
-A frameless, always-on-top transparent window with a hand-drawn vector cat
-that wanders the bottom of your desktop, gets hungry, sleepy and bored, and
-reacts when you feed it, play with it or pet it.
+A frameless transparent window with crisp vector artwork and expressive
+24 FPS animations. The Knight explores, gathers Soul, and rests at a bench.
 """
 
 import math
@@ -38,44 +37,32 @@ from pet_state import (
     set_autostart,
 )
 
-TICK_MS = 33
+TICK_MS = 16  # smooth UI updates; artwork advances at 24 animation frames/sec
 WINDOW_W = 300
 WINDOW_H = 260
 PET_SIZE = 200
 
 IDLE_LINES = [
-    "Working on something? I'll keep you company.",
-    "Just hanging out on your desktop.",
-    "This corner of the screen is mine now.",
-    "Tap me if you need a break.",
+    "A quiet moment in the caverns.",
+    "Keeping watch over your desktop.",
+    "A little rest between journeys.",
+    "Ready when you are.",
 ]
-HUNGRY_LINES = [
-    "I'm starving... 🍎",
-    "Feed me? Pretty please?",
-    "My tummy is making noises.",
+SOUL_LINES = [
+    "The Soul vessel is running low...",
+    "A little Soul would help.",
+    "Time to gather some Soul.",
 ]
 SLEEPY_LINES = [
-    "So sleepy... 😴",
-    "Is it bedtime already?",
-]
-HAPPY_LINES = [
-    "You're the best! ♥",
-    "That feels great!",
-    "More play! More play!",
+    "Resting at a quiet bench...",
+    "A short bench break.",
 ]
 PLAY_LINES = [
-    "Wheee! 🎾",
-    "Catch me if you can!",
+    "A little exploration!",
+    "Adventure time!",
+    "Let's move!",
 ]
-PET_LINES = [
-    "Purrrr~ ♥",
-    "Right there! ♥",
-    "That tickles! ♥",
-]
-BORE_LINES = [
-    "Let's play! 🎾",
-    "Any games?",
-]
+GREET_LINES = ["✦", "✧", "…", "♡"]
 
 
 class Bubble:
@@ -124,6 +111,7 @@ class PetWindow(QWidget):
         self.blink_timer = random.uniform(1.5, 4.0)
         self.blinking = False
         self.t = 0.0
+        self._last_tick = time.monotonic()
         self.particles = []
         self.bubble = None
         self.dragging = False
@@ -209,7 +197,7 @@ class PetWindow(QWidget):
             self.setCursor(Qt.CursorShape.OpenHandCursor)
 
     def mouseDoubleClickEvent(self, event):
-        self.pet_the_pet()
+        self.greet_knight()
 
     def _look_at(self, global_pos):
         centre = self.mapToGlobal(QPoint(WINDOW_W // 2, WINDOW_H - int(PET_SIZE * 0.55)))
@@ -223,41 +211,43 @@ class PetWindow(QWidget):
     def contextMenuEvent(self, event):
         menu = QMenu(self)
         menu.setStyleSheet(
-            "QMenu{background:#FFF7EC;color:#4A3B30;border:1px solid #D9C3A5;"
-            "border-radius:10px;padding:6px;}QMenu::item{padding:7px 22px;border-radius:7px;}"
-            "QMenu::item:selected{background:#FFD9A8;}"
+            "QMenu{background:#171629;color:#F2ECFF;border:1px solid #7965A8;"
+            "border-radius:10px;padding:6px;}QMenu::item{padding:8px 22px;border-radius:7px;}"
+            "QMenu::item:selected{background:#42365F;color:#FFFFFF;}"
+            "QMenu::separator{height:1px;background:#393252;margin:5px 10px;}"
         )
-        name = self.data.get("name", "Mimi")
+        name = self.data.get("name", "The Knight")
         head = menu.addAction(f"♥ {name} ♥")
         head.setEnabled(False)
         menu.addSeparator()
-        menu.addAction("🍎  Feed").triggered.connect(self.feed)
-        menu.addAction("🎾  Play").triggered.connect(self.play)
-        menu.addAction("💛  Pet").triggered.connect(self.pet_the_pet)
+        menu.addAction("✧  Gather Soul").triggered.connect(self.gather_soul)
+        menu.addAction("☄  Explore").triggered.connect(self.play)
+        menu.addAction("✦  Greet").triggered.connect(self.greet_knight)
         if self.state == "sleep":
-            menu.addAction("☀️  Wake up").triggered.connect(self.wake_up)
+            menu.addAction("☀  Wake up").triggered.connect(self.wake_up)
         else:
-            menu.addAction("😴  Go to sleep").triggered.connect(self.go_to_sleep)
+            menu.addAction("☽  Rest at bench").triggered.connect(self.go_to_sleep)
         menu.addSeparator()
-        menu.addAction("📊  Show stats").triggered.connect(self.show_stats)
-        menu.addAction("✏️  Rename...").triggered.connect(self.rename_pet)
+        menu.addAction("◈  Show stats").triggered.connect(self.show_stats)
+        menu.addAction("✎  Rename Knight...").triggered.connect(self.rename_knight)
         auto = QAction("🚀  Start with Windows", menu)
         auto.setCheckable(True)
         auto.setChecked(autostart_enabled())
         auto.toggled.connect(self.toggle_autostart)
         menu.addAction(auto)
-        menu.addAction("♻️  Reset pet").triggered.connect(self.reset_pet)
+        menu.addAction("↻  Reset Knight").triggered.connect(self.reset_pet)
         menu.addSeparator()
         menu.addAction("❌  Quit").triggered.connect(self.quit_app)
         menu.exec(event.globalPos())
 
     # --------------------------------------------------------------- actions
-    def feed(self):
+    def gather_soul(self):
+        """Restore the Knight's Soul reserve with a floating orb."""
         self.data["fullness"] = min(100.0, self.data["fullness"] + 32.0)
         self.data["happiness"] = min(100.0, self.data["happiness"] + 6.0)
-        self.set_state("eat", 3.0)
-        self.say(random.choice(["Yummy! Thank you! 🍎", "That's the good stuff.", "More, please! 🍎"]))
-        self.spawn("crumb", 6)
+        self.set_state("geo", 2.8)
+        self.say("✧  SOUL +")
+        self.spawn("soul", 6)
 
     def play(self):
         self.data["happiness"] = min(100.0, self.data["happiness"] + 18.0)
@@ -266,11 +256,11 @@ class PetWindow(QWidget):
         self.say(random.choice(PLAY_LINES))
         self.spawn("spark", 5)
 
-    def pet_the_pet(self):
+    def greet_knight(self):
         self.data["happiness"] = min(100.0, self.data["happiness"] + 10.0)
         self.set_state("happy", 1.8)
-        self.say(random.choice(PET_LINES))
-        self.spawn("heart", 6)
+        self.say(random.choice(GREET_LINES))
+        self.spawn("spark", 6)
 
     def go_to_sleep(self):
         self.set_state("sleep", 999.0)
@@ -282,17 +272,20 @@ class PetWindow(QWidget):
 
     def show_stats(self):
         self.say(
-            f"🍎 {int(self.data['fullness'])}%   "
-            f"💛 {int(self.data['happiness'])}%   "
-            f"⚡ {int(self.data['energy'])}%",
+            f"✧ SOUL {int(self.data['fullness'])}%   "
+            f"✦ BOND {int(self.data['happiness'])}%   "
+            f"⚡ ENERGY {int(self.data['energy'])}%",
             life=4.5,
         )
 
-    def rename_pet(self):
-        name, ok = QInputDialog.getText(self, "Rename your pet", "New name:", text=self.data.get("name", "Mimi"))
+    def rename_knight(self):
+        name, ok = QInputDialog.getText(
+            self, "Rename the Knight", "New name:",
+            text=self.data.get("name", "The Knight"),
+        )
         if ok and name.strip():
             self.data["name"] = name.strip()[:24]
-            self.say(f"I'm {self.data['name']} now! ♥")
+            self.say(f"Name set: {self.data['name']}")
 
     def toggle_autostart(self, enabled):
         set_autostart(enabled)
@@ -310,9 +303,10 @@ class PetWindow(QWidget):
 
     # ------------------------------------------------------------ simulation
     def tick(self):
-        dt = TICK_MS / 1000.0
+        now = time.monotonic()
+        dt = max(0.001, min(0.1, now - self._last_tick))
+        self._last_tick = now
         self.t += dt
-        now = time.time()
 
         try:
             if not self.dragging:
@@ -366,16 +360,19 @@ class PetWindow(QWidget):
             self.go_to_sleep()
             return
         if fullness < 26.0:
-            self.set_state("idle", 3.0)
-            self.say(random.choice(HUNGRY_LINES))
-            self.spawn("crumb", 3)
+            self.set_state("curious", 3.0)
+            self.say(random.choice(SOUL_LINES))
+            self.spawn("soul", 3)
             return
         if happiness < 30.0:
             self.play()
             return
         if random.random() < 0.45:
-            self.set_state("walk", random.uniform(2.0, 5.0))
             self.walk_dir = random.choice((-1, 1))
+            if random.random() < 0.22:
+                self.set_state("run", random.uniform(1.0, 2.0))
+            else:
+                self.set_state("walk", random.uniform(2.0, 5.0))
         else:
             self.set_state("idle", random.uniform(2.5, 5.0))
             if random.random() < 0.35:
@@ -386,9 +383,9 @@ class PetWindow(QWidget):
             self.state_timer -= dt
             if self.state_timer <= 0 and self.state != "sleep":
                 self.state = "idle"
-        if self.state == "walk" and not self.dragging:
+        if self.state in ("walk", "run") and not self.dragging:
             geo = self.screen_geom()
-            speed = 46.0
+            speed = 96.0 if self.state == "run" else 46.0
             x = self.x() + int(speed * self.walk_dir * dt)
             left = geo.left() - 30
             right = geo.right() - WINDOW_W + 30
@@ -401,8 +398,8 @@ class PetWindow(QWidget):
             self.move(x, self.y())
             if random.random() < dt * 0.35:
                 self.set_state("idle", 1.0)
-        if self.state == "eat" and random.random() < dt * 2.0:
-            self.spawn("crumb", 1)
+        if self.state == "geo" and random.random() < dt * 2.0:
+            self.spawn("soul", 1)
 
     def _update_particles(self, dt):
         alive = []
@@ -482,7 +479,7 @@ class PetWindow(QWidget):
                 self._draw_bubble(painter)
 
             pet_rect = self.pet_rect()
-            pet_art.draw_cat(
+            pet_art.draw_knight(
                 painter,
                 pet_rect,
                 self.t,
@@ -492,6 +489,7 @@ class PetWindow(QWidget):
                 self.mouse_look[1],
                 self.mood,
                 asleep=self.state == "sleep",
+                facing=self.walk_dir,
             )
 
             for particle in self.particles:
@@ -520,8 +518,8 @@ class PetWindow(QWidget):
         x, y, width, height = rect.x(), rect.y(), rect.width(), rect.height()
         alpha = 1.0 if self.bubble.life > 0.5 else max(0.0, self.bubble.life / 0.5)
 
-        body = QColor(255, 250, 240, int(245 * alpha))
-        edge = QColor(120, 90, 60, int(220 * alpha))
+        body = QColor(25, 22, 45, int(246 * alpha))
+        edge = QColor(166, 137, 225, int(230 * alpha))
 
         path = QPainterPath()
         path.addRoundedRect(QRectF(x, y, width, height), 12, 12)
@@ -538,7 +536,7 @@ class PetWindow(QWidget):
         font = QFont("Segoe UI", 10)
         font.setBold(True)
         painter.setFont(font)
-        painter.setPen(QPen(edge, 1.6))
+        painter.setPen(QPen(QColor(242, 235, 255, int(255 * alpha)), 1.6))
         painter.drawText(rect, int(Qt.AlignmentFlag.AlignCenter), text)
 
     def _draw_particle(self, painter, particle):
@@ -548,10 +546,18 @@ class PetWindow(QWidget):
             self._draw_heart(painter, particle, size, alpha)
         elif particle.kind == "spark":
             self._draw_spark(painter, particle, size, alpha)
+        elif particle.kind == "soul":
+            painter.setPen(QPen(QColor(190, 226, 255, int(225 * alpha)), 1.2))
+            painter.setBrush(QColor(138, 220, 255, int(190 * alpha)))
+            painter.drawEllipse(QPointF(particle.x, particle.y), size * 0.34, size * 0.42)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(239, 252, 255, int(235 * alpha)))
+            painter.drawEllipse(QPointF(particle.x - size * 0.1, particle.y - size * 0.12),
+                                size * 0.11, size * 0.14)
         else:
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(200, 140, 70, int(230 * alpha)))
-            painter.drawEllipse(QPointF(particle.x, particle.y), size * 0.28, size * 0.28)
+            painter.setBrush(QColor(198, 169, 255, int(220 * alpha)))
+            painter.drawEllipse(QPointF(particle.x, particle.y), size * 0.24, size * 0.24)
 
     def _draw_heart(self, painter, particle, size, alpha):
         painter.save()
@@ -581,13 +587,13 @@ class PetWindow(QWidget):
 
     def closeEvent(self, event):
         save_state(self.data)
-        log("pet closed")
+        log("Knight companion closed")
         super().closeEvent(event)
 
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("VisualPet")
+    app.setApplicationName("HollowKnightPet")
     app.setQuitOnLastWindowClosed(True)
     app.setWindowIcon(pet_art_icon())
 
@@ -598,7 +604,7 @@ def main():
 
     pet = PetWindow()
     pet.show()
-    log("pet started")
+    log("Knight companion started")
     sys.exit(app.exec())
 
 
