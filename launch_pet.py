@@ -1,4 +1,4 @@
-"""Launch Visual Pet so it survives the shell that started it.
+"""Launch the Knight companion so it survives the shell that started it.
 
 Launching the app directly makes it a child of this shell's job object, and
 the runtime closes it when the agent's turn ends. Handing the shortcut to the
